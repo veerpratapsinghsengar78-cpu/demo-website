@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ember & Brew — Artisan Café</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Cormorant+Garamond:ital,wght@1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #F5EFE0;
+  --warm-white: #FAF7F2;
+  --espresso: #2C1A0E;
+  --mocha: #5C3D2E;
+  --caramel: #C07B3A;
+  --gold: #D4A853;
+  --sage: #7A8C6E;
+  --blush: #E8C4A2;
+  --charcoal: #1A1A1A;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--warm-white);color:var(--espresso);overflow-x:hidden;cursor:none;}
+
+/* ── CUSTOM CURSOR ── */
+#cursor{position:fixed;width:12px;height:12px;background:var(--caramel);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s;mix-blend-mode:multiply;}
+#cursor-ring{position:fixed;width:40px;height:40px;border:1.5px solid rgba(192,123,58,0.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .12s ease;}
+body:hover #cursor{opacity:1;}
+.cursor-grow #cursor{width:48px;height:48px;background:rgba(192,123,58,0.15);}
+.cursor-grow #cursor-ring{width:0;height:0;opacity:0;}
+
+/* ── PAGE LOADER ── */
+#loader{position:fixed;inset:0;background:var(--espresso);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s ease, visibility .8s ease;}
+#loader.hidden{opacity:0;visibility:hidden;}
+.loader-logo{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:700;color:var(--warm-white);letter-spacing:-0.02em;margin-bottom:2rem;}
+.loader-logo span{color:var(--gold);}
+.loader-bar-wrap{width:200px;height:1px;background:rgba(250,247,242,0.15);overflow:hidden;}
+.loader-bar{height:100%;background:linear-gradient(90deg,var(--caramel),var(--gold));width:0%;animation:loadBar 2s ease forwards;}
+@keyframes loadBar{to{width:100%;}}
+.loader-text{font-size:0.7rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(250,247,242,0.3);margin-top:1rem;}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;width:100%;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1.4rem 4rem;background:transparent;transition:all 0.4s;}
+nav.scrolled{background:rgba(250,247,242,0.94);backdrop-filter:blur(16px);box-shadow:0 1px 0 rgba(44,26,14,0.08);padding:1rem 4rem;}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--warm-white);letter-spacing:-0.02em;text-decoration:none;transition:color 0.4s;}
+nav.scrolled .nav-logo{color:var(--espresso);}
+.nav-links{display:flex;gap:2.5rem;list-style:none;align-items:center;}
+.nav-links a{font-size:0.82rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:rgba(250,247,242,0.85);text-decoration:none;transition:color 0.3s;position:relative;}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--gold);transition:width 0.3s;}
+.nav-links a:hover::after{width:100%;}
+nav.scrolled .nav-links a{color:var(--mocha);}
+.nav-links a:hover{color:var(--gold)!important;}
+.nav-cta{padding:0.6rem 1.5rem;border:1.5px solid rgba(250,247,242,0.6);color:var(--warm-white)!important;border-radius:40px;transition:all 0.3s!important;}
+.nav-cta::after{display:none!important;}
+nav.scrolled .nav-cta{border-color:var(--caramel);color:var(--caramel)!important;}
+.nav-cta:hover{background:var(--caramel)!important;border-color:var(--caramel)!important;color:white!important;}
+
+/* ── HERO ── */
+.hero{height:100vh;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(192,123,58,0.25) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(92,61,46,0.3) 0%,transparent 50%),linear-gradient(160deg,#1a0e06 0%,#2C1A0E 40%,#3d2416 70%,#5C3D2E 100%);}
+.hero-grain{position:absolute;inset:0;opacity:0.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");background-size:200px;}
+.hero-circle{position:absolute;border-radius:50%;border:1px solid rgba(212,168,83,0.12);}
+.hc1{width:600px;height:600px;top:50%;left:50%;transform:translate(-50%,-50%);animation:pulse 6s ease-in-out infinite;}
+.hc2{width:800px;height:800px;top:50%;left:50%;transform:translate(-50%,-50%);animation:pulse 6s ease-in-out infinite 1s;}
+.hc3{width:1000px;height:1000px;top:50%;left:50%;transform:translate(-50%,-50%);animation:pulse 6s ease-in-out infinite 2s;}
+@keyframes pulse{0%,100%{opacity:0.3;transform:translate(-50%,-50%) scale(1);}50%{opacity:0.6;transform:translate(-50%,-50%) scale(1.03);}}
+.hero-float{position:absolute;width:80px;height:80px;border-radius:50%;background:rgba(192,123,58,0.06);border:1px solid rgba(212,168,83,0.1);animation:float1 8s ease-in-out infinite;}
+.hero-float:nth-child(2){width:50px;height:50px;top:20%;left:10%;animation:float2 10s ease-in-out infinite 2s;}
+.hero-float:nth-child(3){width:30px;height:30px;bottom:30%;right:12%;animation:float1 12s ease-in-out infinite 4s;}
+.hero-float:nth-child(4){width:60px;height:60px;top:60%;left:80%;animation:float2 9s ease-in-out infinite 1s;}
+@keyframes float1{0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-20px) rotate(180deg);}}
+@keyframes float2{0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(15px) rotate(-90deg);}}
+.hero-content{position:relative;z-index:2;text-align:center;max-width:860px;padding:0 2rem;}
+.hero-eyebrow{font-size:0.72rem;letter-spacing:0.38em;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem;opacity:0;animation:fadeUp 1s ease 0.5s forwards;}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(3.5rem,8vw,7rem);font-weight:700;line-height:1.0;color:var(--warm-white);margin-bottom:0.3rem;opacity:0;animation:fadeUp 1s ease 0.7s forwards;}
+.hero-title em{font-style:italic;color:var(--gold);}
+.hero-subtitle{font-family:'Cormorant Garamond',serif;font-size:clamp(1.1rem,2.5vw,1.6rem);font-style:italic;color:rgba(250,247,242,0.55);margin:1.2rem 0 2.8rem;opacity:0;animation:fadeUp 1s ease 0.9s forwards;}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;opacity:0;animation:fadeUp 1s ease 1.1s forwards;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+.btn-primary{padding:0.9rem 2.5rem;background:var(--caramel);color:white;text-decoration:none;font-size:0.82rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;border-radius:40px;transition:all 0.3s;position:relative;overflow:hidden;}
+.btn-primary::before{content:'';position:absolute;inset:0;background:var(--gold);opacity:0;transition:opacity 0.3s;}
+.btn-primary:hover::before{opacity:1;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(192,123,58,0.4);}
+.btn-primary span{position:relative;z-index:1;}
+.btn-outline{padding:0.9rem 2.5rem;border:1.5px solid rgba(250,247,242,0.4);color:var(--warm-white);text-decoration:none;font-size:0.82rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;border-radius:40px;transition:all 0.3s;}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px);}
+.hero-scroll{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:fadeUp 1s ease 1.5s forwards;}
+.hero-scroll span{font-size:0.68rem;letter-spacing:0.25em;text-transform:uppercase;color:rgba(250,247,242,0.35);}
+.scroll-line{width:1px;height:50px;background:linear-gradient(to bottom,rgba(212,168,83,0.6),transparent);animation:scrollAnim 2.2s ease-in-out infinite;}
+@keyframes scrollAnim{0%{transform:scaleY(0);transform-origin:top;}50%{transform:scaleY(1);transform-origin:top;}51%{transform:scaleY(1);transform-origin:bottom;}100%{transform:scaleY(0);transform-origin:bottom;}}
+
+/* ── STRIP ── */
+.strip{background:var(--espresso);padding:1.1rem 0;overflow:hidden;}
+.strip-inner{display:flex;gap:4rem;animation:marquee 20s linear infinite;white-space:nowrap;}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.strip-item{font-family:'Playfair Display',serif;font-size:0.82rem;font-style:italic;color:var(--gold);letter-spacing:0.05em;flex-shrink:0;}
+.strip-dot{color:rgba(212,168,83,0.4);margin-right:4rem;}
+
+/* ── SCROLL REVEAL ── */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 0.8s ease,transform 0.8s ease;}
+.reveal.visible{opacity:1;transform:none;}
+.reveal-left{opacity:0;transform:translateX(-40px);transition:opacity 0.8s ease,transform 0.8s ease;}
+.reveal-left.visible{opacity:1;transform:none;}
+.reveal-right{opacity:0;transform:translateX(40px);transition:opacity 0.8s ease,transform 0.8s ease;}
+.reveal-right.visible{opacity:1;transform:none;}
+.reveal-delay-1{transition-delay:0.1s!important;}
+.reveal-delay-2{transition-delay:0.2s!important;}
+.reveal-delay-3{transition-delay:0.3s!important;}
+.reveal-delay-4{transition-delay:0.4s!important;}
+
+/* ── SECTION BASE ── */
+section{padding:7rem 4rem;}
+.section-eyebrow{font-size:0.7rem;letter-spacing:0.35em;text-transform:uppercase;color:var(--caramel);margin-bottom:1rem;}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.5rem);font-weight:700;line-height:1.1;color:var(--espresso);}
+.section-title em{font-style:italic;color:var(--caramel);}
+
+/* ── STORY ── */
+.story{background:var(--cream);display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;}
+.story-visual{position:relative;background:linear-gradient(135deg,#2C1A0E 0%,#5C3D2E 100%);min-height:620px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.story-pattern{position:absolute;inset:0;opacity:0.06;background-image:repeating-linear-gradient(45deg,var(--gold) 0,var(--gold) 1px,transparent 0,transparent 50%);background-size:28px 28px;}
+.story-badge{position:absolute;top:3rem;right:3rem;width:90px;height:90px;border-radius:50%;background:rgba(212,168,83,0.12);border:1px solid rgba(212,168,83,0.25);display:flex;align-items:center;justify-content:center;animation:spin 20s linear infinite;}
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+.story-badge-text{font-family:'Playfair Display',serif;font-size:0.55rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);text-align:center;line-height:1.4;animation:spinReverse 20s linear infinite;}
+@keyframes spinReverse{from{transform:rotate(0deg);}to{transform:rotate(-360deg);}}
+.story-quote{position:relative;z-index:1;padding:4rem;}
+.story-quote blockquote{font-family:'Cormorant Garamond',serif;font-size:2.1rem;font-style:italic;color:var(--warm-white);line-height:1.45;margin-bottom:1.5rem;}
+.story-quote cite{font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);}
+.story-text{padding:6rem 5rem;display:flex;flex-direction:column;justify-content:center;}
+.story-text p{font-size:0.97rem;line-height:1.9;color:var(--mocha);margin:1.2rem 0;font-weight:300;}
+.story-stats{display:flex;gap:3rem;margin-top:2.5rem;padding-top:2.5rem;border-top:1px solid rgba(92,61,46,0.12);}
+.stat-num{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:700;color:var(--caramel);line-height:1;}
+.stat-label{font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--mocha);opacity:0.6;margin-top:0.3rem;}
+
+/* ── MENU ── */
+.menu-section{background:var(--warm-white);}
+.menu-header{text-align:center;margin-bottom:4rem;}
+.menu-tabs{display:flex;justify-content:center;gap:0.5rem;margin-top:2rem;flex-wrap:wrap;}
+.tab-btn{padding:0.55rem 1.6rem;border:1.5px solid rgba(92,61,46,0.2);background:transparent;color:var(--mocha);font-size:0.78rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;border-radius:30px;cursor:pointer;transition:all 0.3s;font-family:'DM Sans',sans-serif;}
+.tab-btn.active,.tab-btn:hover{background:var(--espresso);border-color:var(--espresso);color:var(--warm-white);}
+.menu-panel{display:none;}
+.menu-panel.active{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2rem;max-width:1100px;margin:3rem auto 0;}
+.menu-card{background:var(--cream);border-radius:20px;padding:2rem;transition:transform 0.35s,box-shadow 0.35s;position:relative;overflow:hidden;cursor:pointer;}
+.menu-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--caramel),var(--gold));opacity:0;transition:opacity 0.3s;}
+.menu-card:hover{transform:translateY(-8px);box-shadow:0 24px 48px rgba(44,26,14,0.12);}
+.menu-card:hover::before{opacity:1;}
+.menu-icon{font-size:2rem;margin-bottom:1.2rem;}
+.menu-card-name{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--espresso);margin-bottom:0.5rem;}
+.menu-card-desc{font-size:0.86rem;color:var(--mocha);line-height:1.65;font-weight:300;}
+.menu-card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem;padding-top:1.2rem;border-top:1px solid rgba(92,61,46,0.1);}
+.menu-price{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--caramel);}
+.menu-badge{font-size:0.66rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.28rem 0.8rem;background:rgba(192,123,58,0.1);color:var(--caramel);border-radius:20px;font-weight:500;}
+
+/* ── TESTIMONIALS ── */
+.testimonials{background:var(--espresso);padding:7rem 4rem;overflow:hidden;}
+.testimonials .section-title{color:var(--warm-white);text-align:center;}
+.testimonials .section-eyebrow{text-align:center;color:var(--gold);}
+.testimonials-track{display:flex;gap:2rem;margin-top:4rem;transition:transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94);}
+.testimonial-card{min-width:380px;background:rgba(250,247,242,0.04);border:1px solid rgba(212,168,83,0.12);border-radius:20px;padding:2.5rem;flex-shrink:0;transition:border-color 0.3s;}
+.testimonial-card.active-card{border-color:rgba(212,168,83,0.35);}
+.testi-stars{color:var(--gold);font-size:0.9rem;letter-spacing:0.1em;margin-bottom:1.2rem;}
+.testi-text{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-style:italic;color:rgba(250,247,242,0.85);line-height:1.6;margin-bottom:1.8rem;}
+.testi-author{display:flex;align-items:center;gap:0.8rem;}
+.testi-avatar{width:40px;height:40px;border-radius:50%;background:rgba(192,123,58,0.2);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:700;font-size:0.9rem;color:var(--gold);}
+.testi-name{font-size:0.82rem;font-weight:500;color:var(--warm-white);}
+.testi-location{font-size:0.72rem;color:rgba(250,247,242,0.4);margin-top:0.1rem;letter-spacing:0.05em;}
+.testi-controls{display:flex;justify-content:center;align-items:center;gap:1rem;margin-top:3rem;}
+.testi-btn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(212,168,83,0.25);background:transparent;color:var(--gold);cursor:pointer;font-size:1rem;transition:all 0.3s;display:flex;align-items:center;justify-content:center;}
+.testi-btn:hover{background:rgba(212,168,83,0.1);border-color:rgba(212,168,83,0.5);}
+.testi-dots{display:flex;gap:0.5rem;}
+.testi-dot{width:6px;height:6px;border-radius:50%;background:rgba(212,168,83,0.25);cursor:pointer;transition:all 0.3s;}
+.testi-dot.active{background:var(--gold);width:20px;border-radius:3px;}
+
+/* ── EXPERIENCE ── */
+.experience{background:var(--cream);text-align:center;}
+.exp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;max-width:1000px;margin:4rem auto 0;}
+.exp-card{padding:2.5rem 2rem;background:white;border-radius:20px;box-shadow:0 2px 0 rgba(92,61,46,0.06);transition:transform 0.3s,box-shadow 0.3s;}
+.exp-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(44,26,14,0.1);}
+.exp-icon{font-size:2.5rem;margin-bottom:1rem;}
+.exp-number{font-family:'Playfair Display',serif;font-size:0.72rem;font-style:italic;color:var(--gold);margin-bottom:1rem;}
+.exp-card-title{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--espresso);margin-bottom:0.8rem;}
+.exp-card-text{font-size:0.86rem;color:var(--mocha);line-height:1.75;font-weight:300;}
+
+/* ── AWARDS STRIP ── */
+.awards{background:var(--warm-white);padding:3.5rem 4rem;border-top:1px solid rgba(92,61,46,0.08);border-bottom:1px solid rgba(92,61,46,0.08);}
+.awards-inner{display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:2rem;max-width:1100px;margin:0 auto;}
+.award-item{text-align:center;}
+.award-icon{font-size:1.8rem;margin-bottom:0.5rem;}
+.award-text{font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--mocha);opacity:0.6;}
+.award-divider{width:1px;height:50px;background:rgba(92,61,46,0.12);}
+
+/* ── GALLERY ── */
+.gallery-section{background:var(--cream);padding:7rem 0;}
+.gallery-header{text-align:center;padding:0 4rem;margin-bottom:3rem;}
+.gallery-grid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:280px 280px;gap:6px;}
+.gallery-item{overflow:hidden;position:relative;}
+.gallery-item:first-child{grid-row:span 2;}
+.gallery-placeholder{width:100%;height:100%;transition:transform 0.7s;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1rem;font-style:italic;color:rgba(250,247,242,0.4);}
+.gal-1{background:linear-gradient(145deg,#3d2010,#5C3D2E);}
+.gal-2{background:linear-gradient(145deg,#2c1a0e,#4a2d1a);}
+.gal-3{background:linear-gradient(145deg,#5C3D2E,#7a5040);}
+.gal-4{background:linear-gradient(145deg,#4a2d1a,#6b4030);}
+.gal-5{background:linear-gradient(145deg,#3d2010,#5C3D2E);}
+.gallery-item:hover .gallery-placeholder{transform:scale(1.07);}
+.gal-caption{position:absolute;bottom:0;left:0;right:0;padding:1.5rem;background:linear-gradient(to top,rgba(26,10,4,0.7),transparent);opacity:0;transition:opacity 0.35s;}
+.gallery-item:hover .gal-caption{opacity:1;}
+.gal-caption span{font-size:0.78rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);}
+
+/* ── NEWSLETTER ── */
+.newsletter{background:linear-gradient(135deg,#2C1A0E,#4a2d1a);padding:5rem 4rem;text-align:center;position:relative;overflow:hidden;}
+.newsletter::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,rgba(212,168,83,0.04) 0,rgba(212,168,83,0.04) 1px,transparent 0,transparent 50%);background-size:28px 28px;}
+.newsletter-content{position:relative;z-index:1;max-width:520px;margin:0 auto;}
+.newsletter .section-eyebrow{color:var(--gold);}
+.newsletter .section-title{color:var(--warm-white);}
+.newsletter p{font-size:0.94rem;color:rgba(250,247,242,0.5);font-weight:300;margin:1rem 0 2.5rem;line-height:1.7;}
+.newsletter-form{display:flex;gap:0.6rem;max-width:420px;margin:0 auto;}
+.newsletter-input{flex:1;padding:0.85rem 1.4rem;background:rgba(250,247,242,0.08);border:1px solid rgba(250,247,242,0.15);border-radius:40px;color:var(--warm-white);font-size:0.88rem;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.3s;}
+.newsletter-input::placeholder{color:rgba(250,247,242,0.3);}
+.newsletter-input:focus{border-color:rgba(212,168,83,0.5);}
+.newsletter-btn{padding:0.85rem 1.8rem;background:var(--caramel);border:none;border-radius:40px;color:white;font-size:0.8rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;transition:all 0.3s;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.newsletter-btn:hover{background:var(--gold);transform:translateY(-1px);}
+.newsletter-success{display:none;color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-style:italic;}
+
+/* ── VISIT ── */
+.info-section{background:var(--warm-white);display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;}
+.info-left{padding:7rem 5rem;background:var(--espresso);}
+.info-left .section-title{color:var(--warm-white);}
+.info-left .section-eyebrow{color:var(--gold);}
+.hours-list{margin-top:3rem;}
+.hour-row{display:flex;justify-content:space-between;padding:1rem 0;border-bottom:1px solid rgba(212,168,83,0.1);}
+.hour-day{font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(250,247,242,0.45);}
+.hour-time{font-family:'Playfair Display',serif;font-size:0.9rem;color:var(--warm-white);}
+.today-badge{font-size:0.6rem;letter-spacing:0.1em;padding:0.15rem 0.5rem;background:rgba(212,168,83,0.15);color:var(--gold);border-radius:20px;text-transform:uppercase;margin-left:0.6rem;vertical-align:middle;}
+.info-right{padding:7rem 5rem;background:var(--cream);}
+.map-placeholder{background:linear-gradient(135deg,rgba(192,123,58,0.07),rgba(92,61,46,0.1));border:1px dashed rgba(92,61,46,0.18);border-radius:16px;height:200px;display:flex;align-items:center;justify-content:center;margin:2rem 0;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:0.95rem;color:rgba(92,61,46,0.35);}
+.address{font-size:0.96rem;line-height:1.85;color:var(--mocha);font-weight:300;}
+.address strong{display:block;font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--espresso);margin-bottom:0.3rem;}
+.contact-links{display:flex;gap:0.8rem;margin-top:2rem;flex-wrap:wrap;}
+.contact-link{padding:0.58rem 1.3rem;border:1.5px solid rgba(92,61,46,0.22);border-radius:30px;color:var(--mocha);text-decoration:none;font-size:0.78rem;letter-spacing:0.06em;text-transform:uppercase;transition:all 0.3s;}
+.contact-link:hover{background:var(--caramel);border-color:var(--caramel);color:white;}
+
+/* ── RESERVATION MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(26,10,4,0.7);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all 0.4s;backdrop-filter:blur(4px);}
+.modal-overlay.open{opacity:1;visibility:visible;}
+.modal{background:var(--warm-white);border-radius:24px;padding:3rem;width:90%;max-width:500px;transform:translateY(30px) scale(0.97);transition:transform 0.4s;position:relative;}
+.modal-overlay.open .modal{transform:none;}
+.modal-close{position:absolute;top:1.2rem;right:1.5rem;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--mocha);opacity:0.5;transition:opacity 0.2s;line-height:1;}
+.modal-close:hover{opacity:1;}
+.modal-eyebrow{font-size:0.68rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--caramel);margin-bottom:0.6rem;}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--espresso);margin-bottom:0.4rem;}
+.modal-subtitle{font-size:0.85rem;color:var(--mocha);opacity:0.65;margin-bottom:2rem;font-weight:300;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+.form-group{display:flex;flex-direction:column;gap:0.4rem;margin-bottom:1rem;}
+.form-group label{font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--mocha);opacity:0.7;}
+.form-group input,.form-group select{padding:0.75rem 1rem;border:1.5px solid rgba(92,61,46,0.15);border-radius:10px;font-size:0.9rem;font-family:'DM Sans',sans-serif;color:var(--espresso);background:var(--cream);outline:none;transition:border-color 0.3s;appearance:none;}
+.form-group input:focus,.form-group select:focus{border-color:var(--caramel);}
+.form-submit{width:100%;padding:1rem;background:var(--espresso);border:none;border-radius:40px;color:var(--warm-white);font-size:0.82rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all 0.3s;font-family:'DM Sans',sans-serif;margin-top:0.5rem;}
+.form-submit:hover{background:var(--caramel);}
+
+/* ── FOOTER ── */
+footer{background:var(--charcoal);padding:4rem;}
+.footer-top{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:3rem;padding-bottom:3rem;border-bottom:1px solid rgba(250,247,242,0.08);}
+.footer-brand-desc{font-size:0.86rem;color:rgba(250,247,242,0.35);line-height:1.7;margin-top:0.8rem;font-weight:300;}
+.footer-social{display:flex;gap:0.8rem;margin-top:1.5rem;}
+.social-btn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(250,247,242,0.12);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:0.75rem;color:rgba(250,247,242,0.4);transition:all 0.3s;}
+.social-btn:hover{border-color:var(--gold);color:var(--gold);}
+.footer-col-title{font-family:'Playfair Display',serif;font-size:0.95rem;font-weight:700;color:var(--warm-white);margin-bottom:1.2rem;}
+.footer-col a{display:block;font-size:0.82rem;color:rgba(250,247,242,0.35);text-decoration:none;margin-bottom:0.7rem;transition:color 0.3s;letter-spacing:0.03em;}
+.footer-col a:hover{color:var(--gold);}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:2rem;flex-wrap:wrap;gap:1rem;}
+.footer-logo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--warm-white);}
+.footer-logo span{color:var(--gold);}
+.footer-copy{font-size:0.75rem;color:rgba(250,247,242,0.2);}
+.footer-legal{display:flex;gap:1.5rem;}
+.footer-legal a{font-size:0.72rem;color:rgba(250,247,242,0.2);text-decoration:none;transition:color 0.3s;}
+.footer-legal a:hover{color:rgba(250,247,242,0.5);}
+
+/* ── BACK TO TOP ── */
+#back-top{position:fixed;bottom:2rem;right:2rem;width:44px;height:44px;border-radius:50%;background:var(--espresso);border:1px solid rgba(212,168,83,0.2);color:var(--gold);font-size:1.1rem;cursor:pointer;z-index:200;opacity:0;transform:translateY(10px);transition:all 0.3s;display:flex;align-items:center;justify-content:center;}
+#back-top.visible{opacity:1;transform:none;}
+#back-top:hover{background:var(--caramel);}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">Ember <span>&</span> Brew</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <p class="loader-text">Brewing something special...</p>
+</div>
+
+<!-- RESERVATION MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" id="modal-close">✕</button>
+    <p class="modal-eyebrow">Book a Table</p>
+    <h2 class="modal-title">Reserve Your Spot</h2>
+    <p class="modal-subtitle">We'll confirm your booking within 2 hours.</p>
+    <div class="form-row">
+      <div class="form-group"><label>First Name</label><input type="text" placeholder="Arjun"></div>
+      <div class="form-group"><label>Last Name</label><input type="text" placeholder="Sharma"></div>
+    </div>
+    <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="+91 98765 43210"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Date</label><input type="date"></div>
+      <div class="form-group"><label>Time</label>
+        <select><option>7:00 AM</option><option>8:00 AM</option><option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>1:00 PM</option><option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option><option>6:00 PM</option><option>7:00 PM</option><option>8:00 PM</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label>Guests</label>
+      <select><option>1 Guest</option><option>2 Guests</option><option>3 Guests</option><option>4 Guests</option><option>5 Guests</option><option>6+ Guests</option></select>
+    </div>
+    <button class="form-submit" onclick="closeModal()">Confirm Reservation</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a class="nav-logo" href="#">Ember & Brew</a>
+  <ul class="nav-links">
+    <li><a href="#story">Our Story</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#visit">Visit</a></li>
+    <li><a href="#" class="nav-cta" onclick="openModal(event)">Reserve</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grain"></div>
+  <div class="hero-circle hc1"></div>
+  <div class="hero-circle hc2"></div>
+  <div class="hero-circle hc3"></div>
+  <div class="hero-float"></div>
+  <div class="hero-float"></div>
+  <div class="hero-float"></div>
+  <div class="hero-float"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Est. 2018 · Raipur · Handcrafted with Intention</p>
+    <h1 class="hero-title">Where Every<br>Cup Tells a <em>Story</em></h1>
+    <p class="hero-subtitle">Single-origin beans. Slow brewed. Always honest.</p>
+    <div class="hero-btns">
+      <a href="#menu" class="btn-primary"><span>Explore Menu</span></a>
+      <a href="#" class="btn-outline" onclick="openModal(event)">Reserve a Table</a>
+    </div>
+  </div>
+  <div class="hero-scroll"><span>Discover</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- STRIP -->
+<div class="strip">
+  <div class="strip-inner">
+    <span class="strip-item">Specialty Coffee</span><span class="strip-dot">✦</span>
+    <span class="strip-item">Artisan Pastries</span><span class="strip-dot">✦</span>
+    <span class="strip-item">Single Origin Beans</span><span class="strip-dot">✦</span>
+    <span class="strip-item">Small-Batch Roasting</span><span class="strip-dot">✦</span>
+    <span class="strip-item">Farm to Cup</span><span class="strip-dot">✦</span>
+    <span class="strip-item">Award Winning</span><span class="strip-dot">✦</span>
+    <span class="strip-item">Specialty Coffee</span><span class="strip-dot">✦</span>
+    <span class="strip-item">Artisan Pastries</span><span class="strip-dot">✦</span>
+    <span class="strip-item">Single Origin Beans</span><span class="strip-dot">✦</span>
+    <span class="strip-item">Small-Batch Roasting</span><span class="strip-dot">✦</span>
+    <span class="strip-item">Farm to Cup</span><span class="strip-dot">✦</span>
+    <span class="strip-item">Award Winning</span><span class="strip-dot">✦</span>
+  </div>
+</div>
+
+<!-- AWARDS -->
+<div class="awards reveal">
+  <div class="awards-inner">
+    <div class="award-item reveal reveal-delay-1">
+      <div class="award-icon">🏆</div>
+      <div class="award-text">Best Café<br>Chhattisgarh 2024</div>
+    </div>
+    <div class="award-divider reveal reveal-delay-1"></div>
+    <div class="award-item reveal reveal-delay-2">
+      <div class="award-icon">☕</div>
+      <div class="award-text">Top 10 Specialty<br>Cafés in Central India</div>
+    </div>
+    <div class="award-divider reveal reveal-delay-2"></div>
+    <div class="award-item reveal reveal-delay-3">
+      <div class="award-icon">🌿</div>
+      <div class="award-text">Certified<br>Sustainable Sourcing</div>
+    </div>
+    <div class="award-divider reveal reveal-delay-3"></div>
+    <div class="award-item reveal reveal-delay-4">
+      <div class="award-icon">⭐</div>
+      <div class="award-text">4.9 Stars<br>1,200+ Reviews</div>
+    </div>
+  </div>
+</div>
+
+<!-- STORY -->
+<section class="story" id="story">
+  <div class="story-visual reveal-left">
+    <div class="story-pattern"></div>
+    <div class="story-badge"><div class="story-badge-text">Est. 2018 · Raipur · Artisan Coffee ·</div></div>
+    <div class="story-quote">
+      <blockquote>"Coffee is not just a drink — it's a ritual, a pause, a connection."</blockquote>
+      <cite>— Maya Chen, Head Roaster</cite>
+    </div>
+  </div>
+  <div class="story-text reveal-right">
+    <p class="section-eyebrow">Our Story</p>
+    <h2 class="section-title">Born from a <em>Passion</em><br>for the Perfect Cup</h2>
+    <p>Ember & Brew was born in a small kitchen, from an obsession with sourcing the finest beans directly from farmers who share our commitment to quality and sustainability.</p>
+    <p>Every detail matters to us — from the temperature of the water to the timing of the pour. We believe great coffee requires patience, craft, and unwavering respect for the bean itself.</p>
+    <div class="story-stats">
+      <div class="reveal reveal-delay-1">
+        <div class="stat-num" data-count="14">0</div>
+        <div class="stat-label">Origin Countries</div>
+      </div>
+      <div class="reveal reveal-delay-2">
+        <div class="stat-num" data-count="200">0</div>
+        <div class="stat-label">Thousand Cups Served</div>
+      </div>
+      <div class="reveal reveal-delay-3">
+        <div class="stat-num" data-count="6">0</div>
+        <div class="stat-label">Years Roasting</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section class="menu-section" id="menu">
+  <div class="menu-header reveal">
+    <p class="section-eyebrow">Crafted for You</p>
+    <h2 class="section-title">The <em>Menu</em></h2>
+    <div class="menu-tabs">
+      <button class="tab-btn active" data-panel="coffee">Coffee</button>
+      <button class="tab-btn" data-panel="food">Food</button>
+      <button class="tab-btn" data-panel="specials">Specials</button>
+    </div>
+  </div>
+  <div class="menu-panel active" id="panel-coffee">
+    <div class="menu-card reveal reveal-delay-1"><div class="menu-icon">☕</div><div class="menu-card-name">The Ember Espresso</div><div class="menu-card-desc">Our house blend — dark chocolate, brown butter, and a whisper of orange zest. A signature shot, pulled slow.</div><div class="menu-card-footer"><span class="menu-price">₹180</span><span class="menu-badge">Signature</span></div></div>
+    <div class="menu-card reveal reveal-delay-2"><div class="menu-icon">🥛</div><div class="menu-card-name">Velvet Flat White</div><div class="menu-card-desc">Double ristretto with steamed whole milk microfoam, poured with care into a 6oz cup. Silky and balanced.</div><div class="menu-card-footer"><span class="menu-price">₹210</span><span class="menu-badge">Bestseller</span></div></div>
+    <div class="menu-card reveal reveal-delay-3"><div class="menu-icon">🌿</div><div class="menu-card-name">Cold Brew Tonic</div><div class="menu-card-desc">18-hour cold brew over ice with premium Indian tonic and a twist of yuzu. Bright, effervescent, unforgettable.</div><div class="menu-card-footer"><span class="menu-price">₹260</span><span class="menu-badge">Seasonal</span></div></div>
+    <div class="menu-card reveal reveal-delay-1"><div class="menu-icon">🍯</div><div class="menu-card-name">Honey Cardamom Latte</div><div class="menu-card-desc">Ethiopian Yirgacheffe with raw honey, green cardamom, and oat milk. Warm spice meets floral brightness.</div><div class="menu-card-footer"><span class="menu-price">₹240</span><span class="menu-badge">New</span></div></div>
+    <div class="menu-card reveal reveal-delay-2"><div class="menu-icon">🌑</div><div class="menu-card-name">Pour Over</div><div class="menu-card-desc">Single origin, rotating weekly. Chemex brewed to order with water at exactly 94°C. For the true connoisseur.</div><div class="menu-card-footer"><span class="menu-price">₹320</span><span class="menu-badge">Single Origin</span></div></div>
+    <div class="menu-card reveal reveal-delay-3"><div class="menu-icon">❄️</div><div class="menu-card-name">Iced Caramel Cortado</div><div class="menu-card-desc">Equal parts espresso and cold milk, house-made salted caramel, served over a single large ice cube.</div><div class="menu-card-footer"><span class="menu-price">₹230</span><span class="menu-badge">Popular</span></div></div>
+  </div>
+  <div class="menu-panel" id="panel-food">
+    <div class="menu-card"><div class="menu-icon">🥐</div><div class="menu-card-name">Butter Croissant</div><div class="menu-card-desc">Laminated with French AOP butter, baked at dawn each morning. Shatteringly crisp, pillowy inside.</div><div class="menu-card-footer"><span class="menu-price">₹120</span><span class="menu-badge">Fresh Daily</span></div></div>
+    <div class="menu-card"><div class="menu-icon">🍰</div><div class="menu-card-name">Olive Oil Cake</div><div class="menu-card-desc">Almond-olive oil base with lemon ricotta and seasonal jam. Moist, fragrant, endlessly pairable with coffee.</div><div class="menu-card-footer"><span class="menu-price">₹180</span><span class="menu-badge">Chef's Pick</span></div></div>
+    <div class="menu-card"><div class="menu-icon">🥚</div><div class="menu-card-name">Avocado Toast</div><div class="menu-card-desc">Sourdough from our neighbour's bakery, smashed avo, dukkah, chilli flakes, and a soft poached egg.</div><div class="menu-card-footer"><span class="menu-price">₹280</span><span class="menu-badge">All-Day</span></div></div>
+    <div class="menu-card"><div class="menu-icon">🍫</div><div class="menu-card-name">Dark Chocolate Tart</div><div class="menu-card-desc">70% Valrhona ganache in a buckwheat shell, sea salt, and a smear of miso caramel beneath.</div><div class="menu-card-footer"><span class="menu-price">₹220</span><span class="menu-badge">Signature</span></div></div>
+  </div>
+  <div class="menu-panel" id="panel-specials">
+    <div class="menu-card"><div class="menu-icon">🌸</div><div class="menu-card-name">Rose Pistachio Latte</div><div class="menu-card-desc">House-made pistachio paste, rose water steam milk, and a single espresso pull. The most Instagrammed drink in the house.</div><div class="menu-card-footer"><span class="menu-price">₹290</span><span class="menu-badge">Limited</span></div></div>
+    <div class="menu-card"><div class="menu-icon">🍵</div><div class="menu-card-name">Matcha Ember</div><div class="menu-card-desc">Ceremonial grade matcha whisked with coconut milk, black sesame cream, and a drizzle of golden honey.</div><div class="menu-card-footer"><span class="menu-price">₹270</span><span class="menu-badge">Special</span></div></div>
+    <div class="menu-card"><div class="menu-icon">🎃</div><div class="menu-card-name">Spiced Brown Butter Latte</div><div class="menu-card-desc">Browned butter syrup, espresso, cinnamon, nutmeg, and steamed oat milk. Autumn in a cup, all year long.</div><div class="menu-card-footer"><span class="menu-price">₹260</span><span class="menu-badge">Seasonal</span></div></div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <p class="section-eyebrow reveal">What People Say</p>
+  <h2 class="section-title reveal">Voices of our <em>Regulars</em></h2>
+  <div style="overflow:hidden;">
+    <div class="testimonials-track" id="testi-track">
+      <div class="testimonial-card active-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"The pour-over here changed how I think about coffee entirely. The care and precision that goes into every cup is something you can genuinely taste."</p>
+        <div class="testi-author"><div class="testi-avatar">AR</div><div><div class="testi-name">Ananya Reddy</div><div class="testi-location">Regular since 2019 · Raipur</div></div></div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"I've visited cafés across Mumbai and Delhi — Ember & Brew stands comfortably among the best. The ambience, the staff, the Honey Cardamom Latte. Perfection."</p>
+        <div class="testi-author"><div class="testi-avatar">VK</div><div><div class="testi-name">Vikram Kulkarni</div><div class="testi-location">Coffee Blogger · Mumbai</div></div></div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"My morning simply doesn't start without their Velvet Flat White. The consistency is remarkable — every single day it tastes exactly right."</p>
+        <div class="testi-author"><div class="testi-avatar">PM</div><div><div class="testi-name">Priya Mehta</div><div class="testi-location">Daily Regular · Civil Lines</div></div></div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Attended their brewing workshop last month — it was genuinely fascinating. You leave not just with coffee knowledge, but a deeper appreciation for the craft."</p>
+        <div class="testi-author"><div class="testi-avatar">SR</div><div><div class="testi-name">Siddharth Rao</div><div class="testi-location">Workshop Attendee · Bhilai</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="testi-controls">
+    <button class="testi-btn" id="testi-prev">←</button>
+    <div class="testi-dots" id="testi-dots">
+      <div class="testi-dot active" data-i="0"></div>
+      <div class="testi-dot" data-i="1"></div>
+      <div class="testi-dot" data-i="2"></div>
+      <div class="testi-dot" data-i="3"></div>
+    </div>
+    <button class="testi-btn" id="testi-next">→</button>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience" id="experience">
+  <p class="section-eyebrow reveal">More than coffee</p>
+  <h2 class="section-title reveal">The <em>Ember</em> Experience</h2>
+  <div class="exp-grid">
+    <div class="exp-card reveal reveal-delay-1">
+      <div class="exp-icon">🏡</div>
+      <p class="exp-number">01</p>
+      <h3 class="exp-card-title">The Space</h3>
+      <p class="exp-card-text">Warm terracotta walls, handmade ceramics, and natural light from arched windows. A place designed for lingering and thinking.</p>
+    </div>
+    <div class="exp-card reveal reveal-delay-2">
+      <div class="exp-icon">🎯</div>
+      <p class="exp-number">02</p>
+      <h3 class="exp-card-title">The Craft</h3>
+      <p class="exp-card-text">All our baristas are trained for a minimum of 3 months. Every cup is made by someone who genuinely cares about what's in your hands.</p>
+    </div>
+    <div class="exp-card reveal reveal-delay-3">
+      <div class="exp-icon">🤝</div>
+      <p class="exp-number">03</p>
+      <h3 class="exp-card-title">The Community</h3>
+      <p class="exp-card-text">Monthly cupping sessions, brewing workshops, and a rotating local art gallery. We're more than a café — we're a gathering place.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery-section" id="gallery">
+  <div class="gallery-header reveal">
+    <p class="section-eyebrow">Life at Ember & Brew</p>
+    <h2 class="section-title">Stills from <em>Our Days</em></h2>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item"><div class="gallery-placeholder gal-1">The Pour</div><div class="gal-caption"><span>Morning Pour-Over</span></div></div>
+    <div class="gallery-item"><div class="gallery-placeholder gal-2">Beans</div><div class="gal-caption"><span>Single Origin</span></div></div>
+    <div class="gallery-item"><div class="gallery-placeholder gal-3">Pastry</div><div class="gal-caption"><span>Fresh Bakes</span></div></div>
+    <div class="gallery-item"><div class="gallery-placeholder gal-4">Latte Art</div><div class="gal-caption"><span>Barista Craft</span></div></div>
+    <div class="gallery-item"><div class="gallery-placeholder gal-5">Space</div><div class="gal-caption"><span>Our Interior</span></div></div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter">
+  <div class="newsletter-content reveal">
+    <p class="section-eyebrow">Stay in the Loop</p>
+    <h2 class="section-title">Get Our Weekly <em>Brew Notes</em></h2>
+    <p>New beans, seasonal specials, events, and brewing tips — delivered gently to your inbox.</p>
+    <div class="newsletter-form" id="nl-form">
+      <input class="newsletter-input" type="email" placeholder="your@email.com" id="nl-email">
+      <button class="newsletter-btn" onclick="subscribeNewsletter()">Subscribe</button>
+    </div>
+    <p class="newsletter-success" id="nl-success">✦ Welcome to the Ember family — check your inbox!</p>
+  </div>
+</section>
+
+<!-- VISIT -->
+<section class="info-section" id="visit">
+  <div class="info-left reveal-left">
+    <p class="section-eyebrow">We're Open</p>
+    <h2 class="section-title">Come <em>Find</em> Us</h2>
+    <div class="hours-list">
+      <div class="hour-row"><span class="hour-day">Monday – Friday</span><span class="hour-time">7:00 AM – 9:00 PM</span></div>
+      <div class="hour-row"><span class="hour-day">Saturday<span class="today-badge" id="sat-badge" style="display:none;">Today</span></span><span class="hour-time">8:00 AM – 10:00 PM</span></div>
+      <div class="hour-row"><span class="hour-day">Sunday<span class="today-badge" id="sun-badge" style="display:none;">Today</span></span><span class="hour-time">8:00 AM – 8:00 PM</span></div>
+      <div class="hour-row"><span class="hour-day">Public Holidays</span><span class="hour-time">9:00 AM – 7:00 PM</span></div>
+    </div>
+  </div>
+  <div class="info-right reveal-right">
+    <p class="section-eyebrow">Location</p>
+    <h2 class="section-title">Visit <em>Us</em></h2>
+    <div class="map-placeholder">📍 Map Placeholder — Embed Google Maps here</div>
+    <p class="address"><strong>Ember & Brew Café</strong>12, Old Bazaar Road, Civil Lines<br>Raipur, Chhattisgarh — 492001<br>+91 98765 43210</p>
+    <div class="contact-links">
+      <a href="#" class="contact-link">Call Us</a>
+      <a href="#" class="contact-link">Instagram</a>
+      <a href="#" class="contact-link" onclick="openModal(event)">Reserve a Table</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">Ember <span>&</span> Brew</div>
+      <p class="footer-brand-desc">An artisan café in the heart of Raipur, dedicated to exceptional coffee and the quiet pleasure of a perfect moment.</p>
+      <div class="footer-social">
+        <a class="social-btn" href="#">in</a>
+        <a class="social-btn" href="#">𝕏</a>
+        <a class="social-btn" href="#">ig</a>
+        <a class="social-btn" href="#">fb</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <p class="footer-col-title">Explore</p>
+      <a href="#menu">Menu</a>
+      <a href="#story">Our Story</a>
+      <a href="#experience">Experience</a>
+      <a href="#gallery">Gallery</a>
+    </div>
+    <div class="footer-col">
+      <p class="footer-col-title">Visit</p>
+      <a href="#visit">Find Us</a>
+      <a href="#" onclick="openModal(event)">Reserve a Table</a>
+      <a href="#">Private Events</a>
+      <a href="#">Wholesale Beans</a>
+    </div>
+    <div class="footer-col">
+      <p class="footer-col-title">Contact</p>
+      <a href="#">+91 98765 43210</a>
+      <a href="#">hello@emberbrew.in</a>
+      <a href="#">Careers</a>
+      <a href="#">Press</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 Ember & Brew. All rights reserved.</p>
+    <div class="footer-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Cookie Policy</a>
+    </div>
+  </div>
+</footer>
+
+<button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// Loader
+window.addEventListener('load',()=>{setTimeout(()=>{document.getElementById('loader').classList.add('hidden');},2200);});
+
+// Cursor
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+document.addEventListener('mousemove',e=>{cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';setTimeout(()=>{ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px';},80);});
+document.querySelectorAll('a,button,.menu-card').forEach(el=>{el.addEventListener('mouseenter',()=>document.body.classList.add('cursor-grow'));el.addEventListener('mouseleave',()=>document.body.classList.remove('cursor-grow'));});
+
+// Nav scroll
+const navbar=document.getElementById('navbar');
+window.addEventListener('scroll',()=>{navbar.classList.toggle('scrolled',window.scrollY>60);document.getElementById('back-top').classList.toggle('visible',window.scrollY>400);});
+
+// Scroll Reveal
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:0.15});
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el=>observer.observe(el));
+
+// Counter animation
+function animateCount(el){const target=parseInt(el.dataset.count);let current=0;const step=Math.ceil(target/40);const timer=setInterval(()=>{current+=step;if(current>=target){el.textContent=(target>=100?target+'k':target+'+');clearInterval(timer);}else{el.textContent=current+(target>=100?'k':'+');}},30);}
+const countObserver=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){animateCount(e.target);countObserver.unobserve(e.target);}});},{threshold:0.5});
+document.querySelectorAll('[data-count]').forEach(el=>countObserver.observe(el));
+
+// Menu tabs
+const tabs=document.querySelectorAll('.tab-btn'),panels=document.querySelectorAll('.menu-panel');
+tabs.forEach(tab=>{tab.addEventListener('click',()=>{tabs.forEach(t=>t.classList.remove('active'));panels.forEach(p=>p.classList.remove('active'));tab.classList.add('active');document.getElementById('panel-'+tab.dataset.panel).classList.add('active');});});
+
+// Testimonials
+let teIdx=0;const track=document.getElementById('testi-track'),cards=track.querySelectorAll('.testimonial-card'),dots=document.querySelectorAll('.testi-dot');
+function goTo(i){teIdx=(i+cards.length)%cards.length;track.style.transform=`translateX(calc(-${teIdx*(100/3)}%))`;cards.forEach((c,j)=>c.classList.toggle('active-card',j===teIdx));dots.forEach((d,j)=>d.classList.toggle('active',j===teIdx));}
+document.getElementById('testi-prev').addEventListener('click',()=>goTo(teIdx-1));
+document.getElementById('testi-next').addEventListener('click',()=>goTo(teIdx+1));
+dots.forEach(d=>d.addEventListener('click',()=>goTo(+d.dataset.i)));
+setInterval(()=>goTo(teIdx+1),5000);
+
+// Modal
+function openModal(e){if(e)e.preventDefault();document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('modal-close').addEventListener('click',closeModal);
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal();});
+
+// Newsletter
+function subscribeNewsletter(){const v=document.getElementById('nl-email').value;if(v&&v.includes('@')){document.getElementById('nl-form').style.display='none';document.getElementById('nl-success').style.display='block';}}
+
+// Today badge
+const day=new Date().getDay();
+if(day===6)document.getElementById('sat-badge').style.display='inline';
+if(day===0)document.getElementById('sun-badge').style.display='inline';
+</script>
+</body>
+</html>
